@@ -1,0 +1,30 @@
+# pinned vagrant version to be able to run this vagrant file
+# also required for nix build
+Vagrant.require_version ">= 2.4.0"
+
+
+Vagrant.configure("2") do |config|
+  # qemu provider
+  config.vagrant.plugins = ["vagrant-qemu"]
+  # box config
+  config.vm.box = "nixos-vagrant-box"
+  config.vm.box_url =
+    "file://#{File.expand_path('../result/nixos.box', __dir__)}"
+
+  # server config
+  config.vm.define "olahriziS" do |server|
+    # software stuff
+    server.vm.hostname = "olahriziS"
+    # config.vm.synced_folder ".", "/vagrant", type: "nfs"
+    config.vm.synced_folder ".", "/vagrant", disabled: "true"
+    server.vm.network :private_network, ip: "192.168.56.110"
+
+    # hardware stuff
+    config.vm.provider "qemu" do |qemu|
+      qemu.advanced_network = true
+      qemu.memory = "2G"
+      qemu.smp = "2"
+    end
+  end
+
+end
